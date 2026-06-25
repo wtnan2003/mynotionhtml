@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>成像知识交互速览</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --ink: #18202a;
+      --muted: #64707f;
+      --line: #d8d2c5;
+      --panel: #ffffff;
+      --blue: #1d6fa3;
+      --green: #2f7d5a;
+      --red: #b0443e;
+      --yellow: #bc7a16;
+      --shadow: 0 14px 35px rgba(25, 31, 38, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(29,111,163,0.12), transparent 32%),
+        linear-gradient(315deg, rgba(188,122,22,0.10), transparent 30%),
+        var(--bg);
+      line-height: 1.5;
+    }
+
+    a { color: inherit; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 24px;
+      border-right: 1px solid var(--line);
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .brand strong {
+      font-size: 21px;
+      letter-spacing: 0;
+    }
+
+    .brand span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    nav {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #2b3642;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: #eef4f7;
+      border-color: #c7dbe5;
+      color: #104763;
+    }
+
+    .legend {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfaf7;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    main {
+      padding: 28px clamp(18px, 4vw, 54px) 56px;
+    }
+
+    .hero {
+      max-width: 1100px;
+      padding: 20px 0 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 64px);
+      line-height: 1.03;
+      letter-spacing: 0;
+      max-width: 860px;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 0;
+      color: #46505d;
+      font-size: clamp(16px, 2vw, 20px);
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 1100px;
+    }
+
+    .mini {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.78);
+      min-height: 116px;
+    }
+
+    .mini b {
+      display: block;
+      margin-bottom: 6px;
+      color: #12202b;
+    }
+
+    .mini span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    section {
+      max-width: 1100px;
+      margin-top: 22px;
+      padding: 26px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 34px);
+      letter-spacing: 0;
+    }
+
+    .section-intro {
+      margin: 0 0 18px;
+      color: #4d5966;
+      max-width: 780px;
+    }
+
+    .module {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.95fr) minmax(320px, 1.2fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .controls,
+    .visual,
+    .notes {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.84);
+      box-shadow: var(--shadow);
+    }
+
+    .controls {
+      padding: 18px;
+      display: grid;
+      align-content: start;
+      gap: 18px;
+    }
+
+    .control {
+      display: grid;
+      gap: 8px;
+    }
+
+    .label-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .value {
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .visual {
+      min-height: 340px;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .stage {
+      position: relative;
+      overflow: hidden;
+      min-height: 260px;
+      border-radius: 8px;
+      border: 1px solid #c9d0d5;
+      background:
+        linear-gradient(#9dc7e0 0 42%, #6d9462 42% 63%, #a98762 63%),
+        #89a;
+      isolation: isolate;
+    }
+
+    .grid-scene {
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.65) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.65) 1px, transparent 1px),
+        radial-gradient(circle at 50% 46%, #edf3f8 0 14%, #9db4c2 15% 40%, #70808b 65%);
+      background-size: 34px 34px, 34px 34px, 100% 100%;
+    }
+
+    .scene-object {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #f2c94c;
+      border: 4px solid rgba(40,40,40,.24);
+      box-shadow: 0 16px 24px rgba(0,0,0,.22);
+    }
+
+    .obj1 { left: 11%; top: 54%; }
+    .obj2 { left: 45%; top: 37%; background: #eb5757; }
+    .obj3 { left: 75%; top: 56%; background: #2f80ed; }
+    .tree {
+      position: absolute;
+      bottom: 24%;
+      width: 46px;
+      height: 110px;
+      background: #6f5138;
+    }
+    .tree::before {
+      content: "";
+      position: absolute;
+      left: -34px;
+      top: -44px;
+      width: 114px;
+      height: 84px;
+      border-radius: 50%;
+      background: #276b48;
+    }
+    .tree.left { left: 25%; transform: scale(.85); }
+    .tree.right { right: 16%; transform: scale(1.15); }
+
+    .lens-world {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 48%;
+      transition: transform .12s ease;
+    }
+
+    .fov-mask {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--fov-box, 78%);
+      height: var(--fov-box-h, 76%);
+      transform: translate(-50%, -50%);
+      border: 3px solid rgba(255,255,255,.92);
+      border-radius: 8px;
+      box-shadow: 0 0 0 999px rgba(15,22,31,.36), inset 0 0 0 1px rgba(20,32,42,.28);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .fov-mask::before,
+    .fov-mask::after {
+      content: "";
+      position: absolute;
+      background: rgba(255,255,255,.85);
+    }
+
+    .fov-mask::before {
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+    }
+
+    .fov-mask::after {
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+    }
+
+    .camera-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric {
+      padding: 12px;
+      border-radius: 8px;
+      background: #f5f8f9;
+      border: 1px solid #d4e0e5;
+    }
+
+    .metric b {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 2px;
+      color: #17394f;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .photo {
+      position: absolute;
+      inset: 0;
+      filter: brightness(var(--brightness)) contrast(var(--contrast)) blur(var(--motion));
+    }
+
+    .photo::before,
+    .photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .photo::before {
+      background:
+        radial-gradient(circle at 28% 35%, rgba(255,255,255,.72) 0 3px, transparent 4px),
+        radial-gradient(circle at 62% 51%, rgba(255,255,255,.72) 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 28%, rgba(255,255,255,.72) 0 2px, transparent 3px);
+      opacity: var(--grain);
+      mix-blend-mode: screen;
+    }
+
+    .photo::after {
+      background-image:
+        linear-gradient(22deg, rgba(255,255,255,.18) 1px, transparent 1px),
+        linear-gradient(79deg, rgba(0,0,0,.18) 1px, transparent 1px);
+      background-size: var(--noise-size) var(--noise-size);
+      opacity: var(--noise);
+      mix-blend-mode: overlay;
+    }
+
+    .car {
+      position: absolute;
+      width: 124px;
+      height: 52px;
+      left: var(--car-x);
+      top: 58%;
+      border-radius: 28px 34px 16px 16px;
+      background: #d8493f;
+      box-shadow: 0 18px 18px rgba(0,0,0,.25);
+    }
+
+    .car::before {
+      content: "";
+      position: absolute;
+      left: 30px;
+      top: -22px;
+      width: 58px;
+      height: 34px;
+      border-radius: 28px 28px 0 0;
+      background: #cfe4ee;
+      border: 3px solid #a53630;
+    }
+
+    .car::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: -13px;
+      height: 24px;
+      background:
+        radial-gradient(circle at 14px 12px, #222 0 11px, transparent 12px),
+        radial-gradient(circle at calc(100% - 14px) 12px, #222 0 11px, transparent 12px);
+    }
+
+    .exposure-scale {
+      display: flex;
+      height: 12px;
+      overflow: hidden;
+      border-radius: 99px;
+      border: 1px solid #c9d2d8;
+    }
+
+    .exposure-scale i {
+      flex: 1;
+      background: linear-gradient(90deg, #17202a, #f7f2d0);
+    }
+
+    .status {
+      padding: 14px;
+      border-radius: 8px;
+      background: #f8faf8;
+      border: 1px solid #d8e2d9;
+      color: #26332c;
+      font-size: 14px;
+    }
+
+    .status strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--green);
+    }
+
+    .distort-wrap {
+      position: absolute;
+      inset: 24px;
+      transition: transform .15s ease;
+    }
+
+    .distort-grid {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(23,35,49,.65) 1px, transparent 1px),
+        linear-gradient(rgba(23,35,49,.65) 1px, transparent 1px);
+      background-size: 36px 36px;
+      border: 3px solid rgba(24,40,55,.75);
+      transition: border-radius .15s ease, transform .15s ease;
+    }
+
+    .corners {
+      position: absolute;
+      inset: 22px;
+      border: 2px dashed rgba(176,68,62,.75);
+      border-radius: 4px;
+    }
+
+    .calibration-points {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      padding: 24px;
+      gap: 18px;
+      opacity: .95;
+    }
+
+    .calibration-points i {
+      border-radius: 50%;
+      background: #1d6fa3;
+      width: 9px;
+      height: 9px;
+      align-self: center;
+      justify-self: center;
+      box-shadow: 0 0 0 4px rgba(29,111,163,.14);
+    }
+
+    .notes {
+      margin-top: 18px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      box-shadow: none;
+    }
+
+    .note {
+      border-left: 4px solid var(--blue);
+      padding-left: 12px;
+      min-width: 0;
+    }
+
+    .note b {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .note span {
+      display: block;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .compare .stage {
+      min-height: 220px;
+    }
+
+    .tag {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      z-index: 5;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.9);
+      border: 1px solid rgba(0,0,0,.12);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .final-map {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .map-item {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.78);
+    }
+
+    .map-item b { display: block; margin-bottom: 5px; }
+    .map-item span { color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 920px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: relative;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .quick-grid,
+      .final-map {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .module,
+      .notes {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      main { padding-inline: 14px; }
+      aside { padding: 16px; }
+      nav { grid-template-columns: 1fr; }
+      .quick-grid,
+      .compare,
+      .final-map {
+        grid-template-columns: 1fr;
+      }
+      .camera-row {
+        grid-template-columns: 1fr;
+      }
+      .visual { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <strong>成像知识速览</strong>
+        <span>用滑块理解焦距、视场角、曝光、快门、增益、畸变、标定和低照噪声。</span>
+      </div>
+      <nav aria-label="章节">
+        <a class="active" href="#lens">镜头与视场</a>
+        <a href="#exposure">曝光与快门</a>
+        <a href="#distortion">畸变与标定</a>
+        <a href="#lowlight">低照与噪声</a>
+        <a href="#map">概念关系图</a>
+      </nav>
+      <div class="legend">
+        核心线索：镜头决定“看多宽”，曝光决定“收到多少光”，增益决定“把信号放多大”，标定决定“像素如何还原为空间信息”。
+      </div>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <h1>把相机想成一个会取舍的测量仪器。</h1>
+        <p>每个参数都不是孤立的：焦距变长会看得更窄；快门变慢会更亮但更容易拖影；增益能救亮度但会放大噪声；标定让“弯曲的图像”变成可测量的数据。</p>
+        <div class="quick-grid">
+          <div class="mini"><b>焦距</b><span>镜头到成像平面的等效距离。越长越像望远镜，越短越像广角。</span></div>
+          <div class="mini"><b>视场角</b><span>相机能看到的角度范围。由焦距和传感器尺寸共同决定。</span></div>
+          <div class="mini"><b>曝光</b><span>传感器累计到的光量，主要受光圈、快门、照度影响。</span></div>
+          <div class="mini"><b>增益</b><span>把电信号放大。画面更亮，同时噪声也更明显。</span></div>
+        </div>
+      </header>
+
+      <section id="lens">
+        <h2>焦距与视场角</h2>
+        <p class="section-intro">同一块传感器上，焦距越长，视场角越小，画面像被“裁切放大”；焦距越短，视场角越大，但边缘更容易出现透视夸张和畸变。</p>
+        <div class="module">
+          <div class="controls">
+            <div class="control">
+              <div class="label-line"><label for="focal">焦距</label><span class="value" id="focalValue">16 mm</span></div>
+              <input id="focal" type="range" min="8" max="80" value="16">
+              <div class="hint">短焦距：看得广；长焦距：看得窄、远处物体更大。</div>
+            </div>
+            <div class="control">
+              <div class="label-line"><label for="sensor">传感器宽度</label><span class="value" id="sensorValue">12.8 mm</span></div>
+              <input id="sensor" type="range" min="4" max="36" value="12.8" step="0.1">
+              <div class="hint">传感器越大，在同一焦距下视场角越大。</div>
+            </div>
+            <div class="camera-row">
+              <div class="metric"><b id="fovValue">43.6°</b><span>水平视场角</span></div>
+              <div class="metric"><b id="lensType">标准偏广</b><span>直观感受</span></div>
+            </div>
+            <div class="status"><strong>重点</strong><span id="lensTakeaway">焦距不是“清晰度”，它主要改变视角和放大倍率。</span></div>
+          </div>
+          <div class="visual">
+            <div class="stage" id="lensStage">
+              <div class="lens-world" id="lensWorld">
+                <div class="tree left"></div>
+                <div class="tree right"></div>
+                <div class="scene-object obj1"></div>
+                <div class="scene-object obj2"></div>
+                <div class="scene-object obj3"></div>
+              </div>
+              <div class="fov-mask" id="fovMask"></div>
+            </div>
+            <div class="hint">深色区域表示视场外。拖动焦距，观察“看见的范围”如何变化。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="exposure">
+        <h2>曝光、快门与增益</h2>
+        <p class="section-intro">曝光是传感器真实收光；增益是后端放大。快门越久越亮，但运动会糊；增益越高越亮，但信噪比变差。</p>
+        <div class="module">
+          <div class="controls">
+            <div class="control">
+              <div class="label-line"><label for="light">环境照度</label><span class="value" id="lightValue">50%</span></div>
+              <input id="light" type="range" min="5" max="100" value="50">
+              <div class="hint">场景本身有多少光。夜晚或室内弱光会让信号起点变低。</div>
+            </div>
+            <div class="control">
+              <div class="label-line"><label for="shutter">快门时间</label><span class="value" id="shutterValue">8 ms</span></div>
+              <input id="shutter" type="range" min="1" max="40" value="8">
+              <div class="hint">时间越长，积累光越多；运动目标越容易拖影。</div>
+            </div>
+            <div class="control">
+              <div class="label-line"><label for="gain">增益</label><span class="value" id="gainValue">6 dB</span></div>
+              <input id="gain" type="range" min="0" max="24" value="6">
+              <div class="hint">每 +6 dB 约等于信号放大 2 倍，但噪声也被放大。</div>
+            </div>
+            <div class="exposure-scale" aria-hidden="true"><i id="exposureBar"></i></div>
+            <div class="status"><strong id="exposureTitle">曝光正常</strong><span id="exposureTakeaway">亮度足够，噪声和拖影都比较可控。</span></div>
+          </div>
+          <div class="visual">
+            <div class="stage">
+              <div class="photo" id="exposurePhoto">
+                <div class="tree left"></div>
+                <div class="tree right"></div>
+                <div class="car" id="car"></div>
+              </div>
+            </div>
+            <div class="camera-row">
+              <div class="metric"><b id="signalValue">中等</b><span>真实信号</span></div>
+              <div class="metric"><b id="noiseValue">可控</b><span>噪声风险</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="distortion">
+        <h2>畸变与标定</h2>
+        <p class="section-intro">理想针孔相机里直线还是直线；真实镜头会让边缘弯曲。标定通过棋盘格或标定板估计内参和畸变参数，让像素坐标能更准确地对应空间射线。</p>
+        <div class="module">
+          <div class="controls">
+            <div class="control">
+              <div class="label-line"><label for="distort">径向畸变</label><span class="value" id="distortValue">桶形 35%</span></div>
+              <input id="distort" type="range" min="-60" max="60" value="-35">
+              <div class="hint">桶形：边缘向外鼓；枕形：边缘向内收。</div>
+            </div>
+            <div class="control">
+              <div class="label-line"><label for="calib">标定修正</label><span class="value" id="calibValue">70%</span></div>
+              <input id="calib" type="range" min="0" max="100" value="70">
+              <div class="hint">修正越充分，直线越接近真实，但边缘可能需要裁切。</div>
+            </div>
+            <div class="status"><strong>重点</strong><span id="distortTakeaway">畸变影响测量。做尺寸测量、定位、拼接、3D 重建时，标定几乎是必需步骤。</span></div>
+          </div>
+          <div class="visual">
+            <div class="stage grid-scene">
+              <div class="distort-wrap" id="distortWrap">
+                <div class="distort-grid" id="distortGrid"></div>
+                <div class="corners"></div>
+                <div class="calibration-points" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+            </div>
+            <div class="camera-row">
+              <div class="metric"><b id="residualValue">10.5 px</b><span>残余误差示意</span></div>
+              <div class="metric"><b id="calibQuality">可用</b><span>标定效果</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="lowlight">
+        <h2>低照噪声</h2>
+        <p class="section-intro">低照时真正的问题不是“画面暗”，而是有效光子少，信号接近噪声底。后期或增益能把画面拉亮，但不能凭空创造细节。</p>
+        <div class="compare">
+          <div class="stage">
+            <span class="tag">低照 + 高增益</span>
+            <div class="photo" style="--brightness:.62; --contrast:1.18; --motion:0px; --grain:.95; --noise:.56; --noise-size:7px;">
+              <div class="tree left"></div>
+              <div class="scene-object obj2"></div>
+              <div class="car" style="--car-x:50%;"></div>
+            </div>
+          </div>
+          <div class="stage">
+            <span class="tag">补光 + 低增益</span>
+            <div class="photo" style="--brightness:1.14; --contrast:1.03; --motion:0px; --grain:.16; --noise:.12; --noise-size:16px;">
+              <div class="tree left"></div>
+              <div class="scene-object obj2"></div>
+              <div class="car" style="--car-x:50%;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="notes">
+          <div class="note"><b>光子噪声</b><span>光越少，随机波动相对越大，暗部颗粒感明显。</span></div>
+          <div class="note"><b>读出噪声</b><span>传感器和电路本身带来的底噪，弱信号时更显眼。</span></div>
+          <div class="note"><b>实用策略</b><span>优先补光或加大光圈；其次延长快门；最后再提高增益。</span></div>
+        </div>
+      </section>
+
+      <section id="map">
+        <h2>概念关系图</h2>
+        <p class="section-intro">快速判断参数时，可以按这个顺序想：先确定任务要看多宽、多远，再确定运动和亮度，最后处理几何误差与噪声。</p>
+        <div class="final-map">
+          <div class="map-item"><b>1. 看哪里</b><span>焦距 + 传感器尺寸决定视场角。目标越远通常需要更长焦距。</span></div>
+          <div class="map-item"><b>2. 收多少光</b><span>光圈、快门、照度决定真实曝光。真实光量越多，画质基础越好。</span></div>
+          <div class="map-item"><b>3. 如何取舍</b><span>快门短能冻结运动但更暗；快门长更亮但更糊；增益会亮也会吵。</span></div>
+          <div class="map-item"><b>4. 能否测量</b><span>畸变和内参不准会让定位、测距、拼接、识别边界都偏。</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const focal = $("focal");
+    const sensor = $("sensor");
+    const fovMask = $("fovMask");
+    const lensWorld = $("lensWorld");
+
+    const light = $("light");
+    const shutter = $("shutter");
+    const gain = $("gain");
+    const exposurePhoto = $("exposurePhoto");
+    const car = $("car");
+
+    const distort = $("distort");
+    const calib = $("calib");
+    const distortGrid = $("distortGrid");
+    const distortWrap = $("distortWrap");
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function updateLens() {
+      const f = Number(focal.value);
+      const s = Number(sensor.value);
+      const fov = 2 * Math.atan(s / (2 * f)) * 180 / Math.PI;
+      const zoom = clamp(58 / fov, 0.85, 4.8);
+      const viewWidth = clamp(fov * 1.22, 22, 86);
+      $("focalValue").textContent = `${f.toFixed(0)} mm`;
+      $("sensorValue").textContent = `${s.toFixed(1)} mm`;
+      $("fovValue").textContent = `${fov.toFixed(1)}°`;
+      lensWorld.style.transform = `scale(${zoom})`;
+      fovMask.style.setProperty("--fov-box", `${viewWidth.toFixed(1)}%`);
+      fovMask.style.setProperty("--fov-box-h", `${clamp(viewWidth * 0.68, 24, 76).toFixed(1)}%`);
+
+      let type = "标准";
+      let text = "焦距不是“清晰度”，它主要改变视角和放大倍率。";
+      if (fov > 75) {
+        type = "广角";
+        text = "广角能覆盖更多区域，适合近距离看全局，但边缘透视和畸变更明显。";
+      } else if (fov < 25) {
+        type = "长焦";
+        text = "长焦适合看远处细节，但视场窄，对准、抖动和安装角度更敏感。";
+      } else if (fov < 45) {
+        type = "中长焦";
+      } else {
+        type = "标准偏广";
+      }
+      $("lensType").textContent = type;
+      $("lensTakeaway").textContent = text;
+    }
+
+    function updateExposure() {
+      const l = Number(light.value);
+      const sh = Number(shutter.value);
+      const g = Number(gain.value);
+      const gainFactor = Math.pow(2, g / 6);
+      const realSignal = l * sh / 800;
+      const displayLevel = realSignal * gainFactor;
+      const brightness = clamp(0.28 + displayLevel, 0.18, 1.72);
+      const motion = clamp((sh - 7) / 8, 0, 4.2);
+      const noise = clamp((g / 24) * (1.15 - l / 130), 0.04, 0.72);
+      const grain = clamp(noise * 1.2, 0.05, 0.95);
+
+      $("lightValue").textContent = `${l.toFixed(0)}%`;
+      $("shutterValue").textContent = `${sh.toFixed(0)} ms`;
+      $("gainValue").textContent = `${g.toFixed(0)} dB`;
+      exposurePhoto.style.setProperty("--brightness", brightness.toFixed(2));
+      exposurePhoto.style.setProperty("--contrast", clamp(0.88 + g / 80, 0.9, 1.22).toFixed(2));
+      exposurePhoto.style.setProperty("--motion", `${motion.toFixed(1)}px`);
+      exposurePhoto.style.setProperty("--noise", noise.toFixed(2));
+      exposurePhoto.style.setProperty("--grain", grain.toFixed(2));
+      exposurePhoto.style.setProperty("--noise-size", `${clamp(20 - g * 0.55, 6, 20).toFixed(0)}px`);
+      car.style.setProperty("--car-x", `${clamp(42 + sh * 0.7, 42, 70)}%`);
+      $("exposureBar").style.flexBasis = `${clamp(displayLevel * 42, 6, 100)}%`;
+
+      $("signalValue").textContent = realSignal < 0.35 ? "偏弱" : realSignal < 1.25 ? "中等" : "充足";
+      $("noiseValue").textContent = noise > 0.45 ? "明显" : noise > 0.22 ? "增加" : "可控";
+
+      let title = "曝光正常";
+      let text = "亮度足够，噪声和拖影都比较可控。";
+      if (displayLevel < 0.65) {
+        title = "欠曝";
+        text = "真实信号太弱。继续加增益只能变亮，细节和信噪比不会同步改善。";
+      } else if (displayLevel > 1.45) {
+        title = "过曝风险";
+        text = "亮部可能饱和。饱和区域没有纹理，后期也难以恢复。";
+      } else if (motion > 2.5) {
+        title = "拖影风险";
+        text = "快门较慢，运动边缘会糊。识别、测量和跟踪都可能受影响。";
+      } else if (noise > 0.42) {
+        title = "噪声明显";
+        text = "高增益把信号和噪声一起放大，暗部会出现颗粒和彩噪。";
+      }
+      $("exposureTitle").textContent = title;
+      $("exposureTakeaway").textContent = text;
+    }
+
+    function updateDistortion() {
+      const d = Number(distort.value);
+      const c = Number(calib.value);
+      const residual = Math.abs(d) * (1 - c / 100);
+      const label = d < 0 ? `桶形 ${Math.abs(d)}%` : d > 0 ? `枕形 ${d}%` : "无 0%";
+      const effective = d * (1 - c / 100);
+      const bow = Math.abs(effective);
+
+      $("distortValue").textContent = label;
+      $("calibValue").textContent = `${c}%`;
+      distortGrid.style.borderRadius = `${bow * 0.75}%`;
+      distortGrid.style.transform = `scale(${1 + Math.abs(effective) / 260}) ${effective < 0 ? "skew(0deg)" : "skew(0deg)"}`;
+      distortWrap.style.transform = `perspective(420px) rotateX(${effective / 18}deg) rotateY(${-effective / 28}deg)`;
+      $("residualValue").textContent = `${(residual * 0.3).toFixed(1)} px`;
+      $("calibQuality").textContent = residual < 12 ? "较好" : residual < 28 ? "可用" : "偏差大";
+    }
+
+    function updateNav() {
+      const links = [...document.querySelectorAll("nav a")];
+      const sections = links.map((link) => document.querySelector(link.getAttribute("href")));
+      const y = window.scrollY + 140;
+      let current = links[0];
+      sections.forEach((section, index) => {
+        if (section.offsetTop <= y) current = links[index];
+      });
+      links.forEach((link) => link.classList.toggle("active", link === current));
+    }
+
+    [focal, sensor].forEach((el) => el.addEventListener("input", updateLens));
+    [light, shutter, gain].forEach((el) => el.addEventListener("input", updateExposure));
+    [distort, calib].forEach((el) => el.addEventListener("input", updateDistortion));
+    window.addEventListener("scroll", updateNav);
+
+    updateLens();
+    updateExposure();
+    updateDistortion();
+    updateNav();
+  </script>
+</body>
+</html>
